@@ -8,7 +8,7 @@
 //   PYTHIA 8 (C++).
 
 //                                               By An-Ke at CCNU on 16/01/2024
-//                                  Last updated by An-Ke at GZNU on 25/11/2025
+//                                  Last updated by An-Ke at GZNU on 26/12/2026
 
 // PYTHIA 8 header files.
 #include "Pythia8/Pythia.h"
@@ -915,6 +915,8 @@ using namespace Paciae4;
         std::cout << "\n PACIAE event: " << MINT_c[4]
                   << " Hadronization failed! Gives up this event."
                   << std::endl;
+        std::cout.rdbuf( coutBuff );
+        outputFile.close();
         iFail = 2;
         return;
     }

@@ -8,7 +8,7 @@
 !!  interfacing with PYTHIA 6/8.
 
 !!                                             By Ben-Hao at CIAE on 31/07/2002
-!!                                  Last updated by An-Ke at GZNU on 16/08/2025
+!!                                  Last updated by An-Ke at GZNU on 12/26/2026
 
 
         subroutine sfm
@@ -948,8 +948,11 @@
 
 !--------------------------   Failed Pair Treating   ---------------------------
 !           If non-culeus-induced collisions, throws away the event.
-            if( (iikk == 2 .OR. kkii == 2) .AND. .NOT.IS_NUCLEUS(KF_proj) &
-                                           .AND. .NOT.IS_NUCLEUS(KF_targ) )then
+            if( ( iikk == 2 .OR. kkii == 2 ) &
+                .AND. ( ( i_mode == 8 .OR.  i_mode == 9 ) &
+                .OR.  ( ( i_mode /= 8 .AND. i_mode /= 9 ) &
+                .AND. ( .NOT.IS_NUCLEUS(KF_proj) &
+                .OR.    .NOT.IS_NUCLEUS(KF_targ) ) ) ) )then
                     i_error = 1
                     return
 !           Other cases, appends the existed partons, non-partons of current

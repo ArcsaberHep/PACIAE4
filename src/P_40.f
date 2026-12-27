@@ -11,9 +11,10 @@ C*   6. /PYMAXI_LOCAL/;                                             **
 C*   7. printing FORMAT in PYLIST;                                  **
 C*   8. about iikk, kkii, smadel and shanul stemming from PACIAE;   **
 C*   9. /PYBINS/, DATA IHIST 20000 -> 200000;                       **
-C*  10. printing FORMAT in PYDUMP.                                  **
+C*  10. printing FORMAT in PYDUMP;                                  **
+C*  11. fix IEEE_INVALID_FLAG in PYFSCR, PYPTFS ;                                      **
 C*                                                    By Ben-Hao Sa **
-C*                  Last updated by An-Ke Lei at CCNU on 03/07/2025 **
+C*                  Last updated by An-Ke Lei at GZNU on 27/12/2026 **
 C*********************************************************************
 
 C*********************************************************************
@@ -24123,7 +24124,10 @@ C...  Total string piece energy, momentum squared, and components
      &           + (P(ICR(IS),3)+ P(ICR(IS+1),3))**2
             PZTS = P(ICR(IS),1)*TX+P(ICR(IS),2)*TY+P(ICR(IS),3)*TZ
      &           + P(ICR(IS+1),1)*TX+P(ICR(IS+1),2)*TY+P(ICR(IS+1),3)*TZ
-            PTTS = SQRT(PPS2 - PZTS**2)
+C271226 Lei Fix IEEE_INVALID_FLAG.
+            ! PTTS = SQRT(PPS2 - PZTS**2)
+            PTTS = SQRT(MAX(0D0, PPS2 - PZTS**2))
+C271226 Lei Fix IEEE_INVALID_FLAG.
 C...  Mass of string piece in units of mpi (at least 1)
             RMPI2  = 0.135D0
             RM2STR = MAX(RMPI2,EES**2 - PPS2)
@@ -72958,7 +72962,10 @@ C...Begin loop to evolve all existing partons, if required.
 C...Basic info on radiator and recoil.
           I=IPOS(IEVOL)
           IR=IREC(IEVOL)
-          SHT=SHAT(I,IR)
+C271226 Lei Fix IEEE_INVALID_FLAG.
+          ! SHT=SHAT(I,IR)
+          SHT=MAX(0D0,SHAT(I,IR))
+C271226 Lei Fix IEEE_INVALID_FLAG.
           PM2I=P(I,5)**2
           PM2R=P(IR,5)**2
  
@@ -72979,14 +72986,20 @@ C...Make sure the recoiler is a different parton
             ENDIF
 C...Recalculate quantities for new recoiler
             PM2R=P(IR,5)**2
-            SHT=SHAT(I,IR)            
+C271226 Lei Fix IEEE_INVALID_FLAG.
+            ! SHT=SHAT(I,IR)
+            SHT=MAX(0D0,SHAT(I,IR))
+C271226 Lei Fix IEEE_INVALID_FLAG.
             SHTCOR=(SQRT(SHT)-P(IR,5))**2-PM2I
             PT2NEW=MIN(PT2CMX,0.25D0*SHTCOR,PTSCA(IEVOL)**2)
 C...If new pT2 is less than original, then don't change
             IF(PT2NEW.LE.PT2) THEN
               IR=IREC(IEVOL)
               PM2R=P(IR,5)**2
-              SHT=SHAT(I,IR)            
+C271226 Lei Fix IEEE_INVALID_FLAG.
+              ! SHT=SHAT(I,IR)
+              SHT=MAX(0D0,SHAT(I,IR))
+C271226 Lei Fix IEEE_INVALID_FLAG.
               SHTCOR=(SQRT(SHT)-P(IR,5))**2-PM2I
             ELSE
               PT2=PT2NEW
@@ -73097,7 +73110,10 @@ C...IR has changed and IRIF flag is set and pT2 is "small"
 C...Switch back to original recoiler and recalculate
               IR=IREC(IEVOL)
               PM2R=P(IR,5)**2
-              SHT=SHAT(I,IR)            
+C271226 Lei Fix IEEE_INVALID_FLAG.
+              ! SHT=SHAT(I,IR)
+              SHT=MAX(0D0,SHAT(I,IR))
+C271226 Lei Fix IEEE_INVALID_FLAG.
               SHTCOR=(SQRT(SHT)-P(IR,5))**2-PM2I
             ENDIF
 
